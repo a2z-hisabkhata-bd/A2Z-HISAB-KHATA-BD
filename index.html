@@ -24,12 +24,18 @@ nav button{border:0;margin:0;font-size:14px;padding:14px 2px}nav .on{color:var(-
 :root,:root[data-t=light]{--bg:#f3f6f2;--card:#fff;--ink:#10281f;--mut:#5c7268;--line:#dbe6de;--get:#087f5b;--give:#c4452d;--head:#0b4a3a;--gold:#f2b84b;color-scheme:light}
 :root[data-t=dark]{--bg:#0b1512;--card:#14231e;--ink:#eaf5ef;--mut:#9bb3a8;--line:#29443a;--get:#45d6a4;--give:#ff8f73;color-scheme:dark}
 :root[data-t=hc]{--bg:#000;--card:#000;--ink:#fff;--mut:#eee;--line:#ffd400;--get:#4dffb0;--give:#ff9c80;--head:#000;color-scheme:dark}
-header{background:linear-gradient(135deg,var(--head),#12775a);border-radius:0 0 24px 24px;border-bottom:3px solid var(--gold);padding:14px}
+header{background:linear-gradient(135deg,var(--head),var(--head2,#12775a));border-radius:0 0 24px 24px;border-bottom:3px solid var(--gold);padding:14px}
 :root[data-t=hc] header{background:#000}header div{flex:1;min-width:0}
 header button{width:auto;margin:0;padding:6px 9px;background:transparent;color:#fff;border-color:var(--gold)}
 .box,button{border-radius:18px 6px 18px 6px}.box{box-shadow:0 4px 14px #0001}
 .tile{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}.tile i{font-style:normal;font-size:28px}
 .w{display:flex;gap:8px}.w button{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:8px 2px}.w .on{border:2px solid var(--get)}
+:root[data-t=blue]{--bg:#f2f5fc;--ink:#101f3d;--mut:#56678a;--line:#d8e0f2;--head:#122a66;--head2:#2859c5;--acc:#2451b7;--gold:#ffc857}
+:root[data-t=purple]{--bg:#f7f3fc;--ink:#24143d;--mut:#6d5d87;--line:#e5dbf2;--head:#3b1670;--head2:#7440b8;--acc:#6a35ad;--gold:#f6c453}
+:root[data-t=rose]{--bg:#fdf3f5;--ink:#3a1420;--mut:#835a66;--line:#f1d9df;--head:#7a1738;--head2:#bd3a62;--acc:#a92d55;--gold:#ffd08a}
+:root[data-t=night]{--bg:#0c1022;--card:#161c36;--ink:#eef0ff;--mut:#a3a9cc;--line:#303a66;--get:#45d6a4;--give:#ff8f73;--head:#101735;--head2:#33428f;--acc:#8ea2ff;--gold:#ffd166;color-scheme:dark}
+.pg{background:var(--acc,var(--get));color:var(--bg)}nav .on{color:var(--acc,var(--get));border-top-color:var(--acc,var(--get))}.w .on{border-color:var(--acc,var(--get))}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sw button{font-size:13px}.sw i{display:block;height:22px;border-radius:8px;margin-bottom:4px}.sw .on{border:3px solid var(--ink)}
 dialog{background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:20px;width:min(90vw,360px);white-space:pre-line}dialog::backdrop{background:#0009}
 #tt{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--head);color:#fff;border:1px solid var(--gold);border-radius:14px;padding:12px;text-align:center}#tt:empty{display:none}
 #lk{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:12vh 20px}#lk[hidden]{display:none}#lk div{max-width:360px;margin:auto}
@@ -37,7 +43,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 2px;border-bottom:1px s
 .ph{display:none}
 @media print{.ph{display:block;margin-bottom:8px;font-weight:700}a,select,header,nav,#tt,#lk,button,textarea,input,.np{display:none!important}:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#999;--get:#000;--give:#000}.box{box-shadow:none;break-inside:avoid}}
 </style><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b4a3a"></head><body>
-<header><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="A2Z লোগো"><rect width="48" height="48" rx="14" fill="#f2b84b"/><path d="M24 12C19 8 12 8 7 10v28c5-2 12-2 17 2 5-4 12-4 17-2V10c-5-2-12-2-17 2z" fill="#fff"/><path d="M24 12v28" stroke="#f2b84b" stroke-width="2"/><text x="24" y="29" font-size="14" font-weight="800" text-anchor="middle" fill="#0b4a3a">A2Z</text></svg>
+<header><svg id="logo" width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="A2Z লোগো"><rect width="48" height="48" rx="13" style="fill:var(--gold,#f2b84b)"/><rect x="10" y="6" width="30" height="36" rx="6" fill="#fff"/><path d="M16 6v36" stroke="#0b2f27" stroke-opacity=".18" stroke-width="2"/><path d="M7 14h6M7 24h6M7 34h6" stroke="#0b2f27" stroke-width="3" stroke-linecap="round"/><text x="28" y="27" font-size="20" font-weight="700" text-anchor="middle" fill="#0b2f27">৳</text><text x="28" y="38" font-size="9" font-weight="800" text-anchor="middle" fill="#0b2f27">A2Z</text></svg>
 <div><b>A2Z হিসাব খাতা</b><small>v1.5 · <span id="who_am"></span></small></div><button id="ab" onclick="go('acct')" aria-label="অ্যাকাউন্ট" hidden>👤</button><button id="lg" onclick="setL()"></button><button onclick="setT()" aria-label="থিম বদলান">◐</button></header>
 <main id="m"></main><nav id="n"></nav><div id="tt" role="status"></div><div id="lk"><div class="box"><b id="lt"></b><input id="ln" placeholder="আপনার নাম" aria-label="আপনার নাম" maxlength="60" hidden><input id="lm" type="tel" placeholder="মোবাইল নম্বর" aria-label="মোবাইল নম্বর"><input id="lp" type="password" maxlength="64" placeholder="পিন / পাসওয়ার্ড" aria-label="পিন বা পাসওয়ার্ড" onkeydown="if(event.key=='Enter'&&!$('lg2').disabled)login()"><button class="pg" id="lg2" onclick="login()" disabled>প্রবেশ করুন</button><button id="lsw" onclick="swap()"></button><p id="le" class="give" role="alert"></p><small id="lw"></small></div></div><dialog id="dg"><p id="dm"></p><button class="pg" id="dy">ঠিক আছে</button><button id="dx" onclick="$('dg').close()">বাতিল</button></dialog>
 <script>
@@ -90,9 +96,11 @@ const E={'মোট পাবো':'To receive','মোট দেবো':'To pay'
 let L='bn',T=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';try{L=localStorage.a2zL||L;T=localStorage.a2zT||T}catch(e){}
 const tr=t=>{if(L!='en')return t;const s=t.trim(),i=s.indexOf(' ৳');return E[s]?t.replace(s,E[s]):i>0&&E[s.slice(0,i)]?E[s.slice(0,i)]+s.slice(i):t};
 function walk(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=tr(n.data);if(v!=n.data)n.data=v}document.querySelectorAll('[placeholder]').forEach(e=>{const v=tr(e.placeholder);if(v!=e.placeholder)e.placeholder=v})}
-function prefs(){document.documentElement.dataset.t=T;document.documentElement.lang=L;$('lg').textContent=L=='bn'?'EN':'বাং';try{localStorage.a2zL=L;localStorage.a2zT=T}catch(e){}}
+const TH={light:['সবুজ','#12775a'],blue:['নীল','#2859c5'],purple:['বেগুনি','#7440b8'],rose:['গোলাপি','#bd3a62'],dark:['ডার্ক','#14231e'],night:['রাত','#33428f'],hc:['হাই কনট্রাস্ট','#000']};
+function pickT(k){T=k;prefs();draw()}
+function prefs(){if(!TH[T])T='light';document.documentElement.dataset.t=T;document.querySelector('meta[name=theme-color]').content=TH[T][1];document.documentElement.lang=L;$('lg').textContent=L=='bn'?'EN':'বাং';try{localStorage.a2zL=L;localStorage.a2zT=T}catch(e){}}
 function setL(){L=L=='bn'?'en':'bn';prefs();draw();if(!me)lockUi()}
-function setT(){T={light:'dark',dark:'hc',hc:'light'}[T];prefs()}
+function setT(){const k=Object.keys(TH);T=k[(k.indexOf(T)+1)%k.length];prefs();if(tab=='acct')draw()}
 new MutationObserver(walk).observe($('m'),{childList:true,subtree:true,characterData:true});
 new MutationObserver(walk).observe($('n'),{childList:true,subtree:true});
 Object.assign(E,{'ঠিক আছে':'OK','বাতিল':'Cancel','সেভ হয়েছে':'Saved','আজকের সারাংশ':'Today','আজ পাবো':'Due added','আজ দিলাম':'Got back','বাকির তালিকা':'Due list','এই খাতা মুছুন':'Delete this ledger','ব্যাকআপ ফাইল ডাউনলোড':'Download backup file','ফাইল পড়া হয়েছে':'File loaded','টাকার পরিমাণ লিখুন':'Enter an amount','নাম লিখুন':'Enter a name'});

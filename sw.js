@@ -1,4 +1,4 @@
-const C='a2z-v15',CDN='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+const C='a2z-v15b',CDN='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
 const FILES=['./','index.html','auth.js','manifest.json','icon-192.png','icon-512.png',CDN];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(FILES.map(f=>c.add(f)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('a2z-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

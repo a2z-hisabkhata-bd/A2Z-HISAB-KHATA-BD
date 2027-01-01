@@ -67,7 +67,7 @@ function choose(msg,a,fa,b,fb){
 function lockUi(){
   const hasUsers=cloud||LS.get('a2zUsers',[]).length||LS.get('a2zU');
   if(!hasUsers)signup=true;
-  $('lt').textContent=signup?T2('নতুন অ্যাকাউন্ট খুলুন','Create account'):T2('লগইন করুন','Log in');
+  $('lt').textContent=signup?T2('নতুন অ্যাকাউন্ট খুলুন','Create account'):location.hash=='#admin'?T2('অ্যাডমিন লগইন','Admin log in'):T2('লগইন করুন','Log in');
   $('ln').hidden=!signup;$('lg2').textContent=signup?T2('অ্যাকাউন্ট খুলুন','Sign up'):T2('প্রবেশ করুন','Log in');
   $('lsw').textContent=signup?T2('আগে থেকেই অ্যাকাউন্ট আছে','I have an account'):T2('নতুন অ্যাকাউন্ট খুলুন','Create account');
   $('lw').textContent=cloud?T2('পিন ভুলে গেলে অ্যাডমিনকে জানান।','Forgot it? Contact the admin.'):T2('এই অ্যাকাউন্ট ও হিসাব শুধু এই ফোনে থাকবে। নিয়মিত ব্যাকআপ রাখুন।','Accounts and data stay on this phone only. Keep backups.')}
@@ -118,11 +118,12 @@ async function cloudLogin(m,pin,name){
     if(e instanceof TypeError&&!signup&&c&&c.h===await hash(m+':'+pin))return open_(c.u,LS.get('a2z:'+c.u.id)||empty());
     throw e}}
 function open_(u,d){
-  me=u;D=d;LS.set('a2zLast',u.m);$('lk').hidden=true;$('lp').value='';$('who_am').textContent=u.n||u.m;
+  me=u;D=d;LS.set('a2zLast',u.m);const wantAdmin=location.hash=='#admin';if(wantAdmin&&u.role=='admin'){tab='admin';cur=null}$('lk').hidden=true;$('lp').value='';$('who_am').textContent=u.n||u.m;
   $('ab').hidden=false;draw();status();
   const m=[];if(CFG.notice)m.push(String(CFG.notice));
   if(+CFG.version>VER)m.push(T2('নতুন সংস্করণ এসেছে। অ্যাপ বন্ধ করে আবার খুলুন।','A new version is available. Reopen the app.'));
   D.ev.filter(e=>e.d==today()).forEach(e=>m.push(T2('আজ: ','Today: ')+e.e));
+  if(wantAdmin&&u.role!='admin')m.push(T2('এই অ্যাকাউন্ট অ্যাডমিন নয়।','This account is not an admin.'));
   const show=n=>{if(n)m.unshift(n);if(m.length)pop(m.join('\n'))};
   if(cloud&&ses)api('/rest/v1/app_settings?select=notice&id=eq.1').then(r=>show(r[0]&&r[0].notice),()=>show());
   else show(cloud?'':LS.get('a2zN',''))}
@@ -145,15 +146,18 @@ async function changePin(){
     $('op1').value=$('op2').value='';toast(T2('পিন বদলানো হয়েছে','PIN changed'))
   }catch(e){alertBox(errText(e))}}
 
-views.acct=()=>`<div class="box"><b>${esc(me.n||me.m)}</b><br><small>${esc(me.m)} · ${me.role=='admin'?'অ্যাডমিন':'ইউজার'}</small><p id="sy"></p></div>
+views.acct=()=>(setTimeout(status),`<div class="box"><b>${esc(me.n||me.m)}</b><br><small>${esc(me.m)} · ${me.role=='admin'?'অ্যাডমিন':'ইউজার'}</small><p id="sy"></p></div>
+<div class="box"><b>থিম</b><div class="sw">${Object.entries(TH).map(([k,[n,c]])=>btn(`<i style="background:${c}"></i><span>${n}</span>`,`pickT('${k}')`,T==k?'on':'')).join('')}</div></div>
 <div class="box"><b>পিন বদলান</b>${inp('op1','পুরনো পিন','type="password"')}${inp('op2','নতুন পিন','type="password"')}${btn('পিন বদলান','changePin()')}</div>
-<div class="box">${me.role=='admin'?btn('অ্যাডমিন প্যানেল',"go('admin')",'pg'):''}${cloud?btn('এখনই সিঙ্ক করুন','syncNow()'):''}${btn('লগআউট','logout()','pr')}</div>`;
+<div class="box">${me.role=='admin'?btn('অ্যাডমিন প্যানেল',"go('admin')",'pg'):''}${cloud?btn('এখনই সিঙ্ক করুন','syncNow()'):''}${btn('লগআউট','logout()','pr')}</div>`);
 function syncNow(){pull().then(status,e=>alertBox(errText(e)))}
 
 /* ---------- অ্যাডমিন প্যানেল ---------- */
 let U=[];
 views.admin=()=>{if(me.role!='admin')return '';setTimeout(loadAdmin);
-  return `<div class="box"><b>অ্যাডমিন প্যানেল</b><div id="as">লোড হচ্ছে…</div></div><div class="box"><b>সব ইউজারের জন্য নোটিশ</b>${inp('an','নোটিশ লিখুন (খালি রাখলে বন্ধ)','maxlength="300"')}${btn('নোটিশ সেভ করুন','setNotice()','pg')}</div>${inp('au','ইউজার খুঁজুন','oninput="userList()"')}<div id="al"></div>`};
+  return `<div class="box"><b>অ্যাডমিন প্যানেল</b><div id="as">লোড হচ্ছে…</div></div><div class="box"><b>লিঙ্ক</b><br><small>ইউজার লিঙ্ক</small>${btn('ইউজার লিঙ্ক কপি করুন',"copyLink('')",'pg')}<small>অ্যাডমিন লিঙ্ক</small>${btn('অ্যাডমিন লিঙ্ক কপি করুন',"copyLink('#admin')")}</div><div class="box"><b>সব ইউজারের জন্য নোটিশ</b>${inp('an','নোটিশ লিখুন (খালি রাখলে বন্ধ)','maxlength="300"')}${btn('নোটিশ সেভ করুন','setNotice()','pg')}</div>${inp('au','ইউজার খুঁজুন','oninput="userList()"')}<div id="al"></div>`};
+function copyLink(h){const u=location.origin+location.pathname+h;const no=()=>alertBox(u);
+  try{navigator.clipboard.writeText(u).then(()=>toast(T2('কপি হয়েছে','Copied')),no)}catch(e){no()}}
 async function loadAdmin(){
   try{
     let n;
@@ -189,6 +193,8 @@ async function setNotice(){const n=$('an').value.trim();
 
 Object.assign(E,{'পিন বদলান':'Change PIN','পুরনো পিন':'Old PIN','নতুন পিন':'New PIN','অ্যাডমিন প্যানেল':'Admin panel','এখনই সিঙ্ক করুন':'Sync now','লগআউট':'Log out','লোড হচ্ছে…':'Loading…','সব ইউজারের জন্য নোটিশ':'Notice to all users','নোটিশ লিখুন (খালি রাখলে বন্ধ)':'Notice (empty = off)','নোটিশ সেভ করুন':'Save notice','ইউজার খুঁজুন':'Search users','অ্যাডমিন':'Admin','ইউজার':'User','সক্রিয়':'Active','বন্ধ':'Blocked','বন্ধ করুন':'Block','চালু করুন':'Unblock','নতুন পিন দিন':'Reset PIN','নগদ টাকা':'Cash','পেমেন্টের মাধ্যম':'Payment method','TrxID (bKash/Nagad হলে)':'TrxID (for bKash/Nagad)','এই খাতার PDF':'PDF of this ledger'});
 
+addEventListener('hashchange',()=>{if(!me)return lockUi();if(location.hash=='#admin'&&me.role=='admin')go('admin')});
+Object.assign(E,{'থিম':'Theme','সবুজ':'Green','নীল':'Blue','বেগুনি':'Purple','গোলাপি':'Pink','ডার্ক':'Dark','রাত':'Night','হাই কনট্রাস্ট':'High contrast','লিঙ্ক':'Links','ইউজার লিঙ্ক':'User link','অ্যাডমিন লিঙ্ক':'Admin link','ইউজার লিঙ্ক কপি করুন':'Copy user link','অ্যাডমিন লিঙ্ক কপি করুন':'Copy admin link'});
 addEventListener('online',()=>{if(me&&cloud&&ses)pull().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&cloud&&ses)pull().catch(()=>{})});
 (async()=>{
