@@ -30,16 +30,20 @@ header button{width:auto;margin:0;padding:6px 9px;background:transparent;color:#
 .box,button{border-radius:18px 6px 18px 6px}.box{box-shadow:0 4px 14px #0001}
 .tile{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}.tile i{font-style:normal;font-size:28px}
 .w{display:flex;gap:8px}.w button{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:8px 2px}.w .on{border:2px solid var(--get)}
+dialog{background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:20px;width:min(90vw,360px);white-space:pre-line}dialog::backdrop{background:#0009}
+#tt{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--head);color:#fff;border:1px solid var(--gold);border-radius:14px;padding:12px;text-align:center}#tt:empty{display:none}
 </style><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b4a3a"></head><body>
 <header><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="A2Z লোগো"><rect width="48" height="48" rx="14" fill="#f2b84b"/><path d="M24 12C19 8 12 8 7 10v28c5-2 12-2 17 2 5-4 12-4 17-2V10c-5-2-12-2-17 2z" fill="#fff"/><path d="M24 12v28" stroke="#f2b84b" stroke-width="2"/><text x="24" y="29" font-size="14" font-weight="800" text-anchor="middle" fill="#0b4a3a">A2Z</text></svg>
-<div><b>A2Z হিসাব খাতা</b><small>v1.2</small></div><button id="lg" onclick="setL()"></button><button onclick="setT()" aria-label="থিম বদলান">◐</button></header>
-<main id="m"></main><nav id="n"></nav>
+<div><b>A2Z হিসাব খাতা</b><small>v1.3</small></div><button id="lg" onclick="setL()"></button><button onclick="setT()" aria-label="থিম বদলান">◐</button></header>
+<main id="m"></main><nav id="n"></nav><div id="tt" role="status"></div><dialog id="dg"><p id="dm"></p><button class="pg" id="dy">ঠিক আছে</button><button id="dx" onclick="$('dg').close()">বাতিল</button></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let D={p:[],cash:[],ev:[]};try{D=JSON.parse(localStorage.a2z)||D}catch(e){}
 let tab='home',cur=null,q='',calc='';
 const save=()=>{try{localStorage.a2z=JSON.stringify(D)}catch(e){alertBox('সেভ করা যায়নি')}};
-const alertBox=t=>{$('m').insertAdjacentHTML('afterbegin',`<div class="box give">${t}</div>`);scrollTo(0,0)};
+let tm;const toast=t=>{$('tt').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('tt').textContent='',2500)};
+function pop(m,yes){$('dm').textContent=m;$('dx').hidden=!yes;$('dy').onclick=()=>{$('dg').close();yes&&yes()};$('dg').showModal()}
+const alertBox=t=>pop(t);
 const tk=n=>'৳'+Math.abs(n).toLocaleString(L=='en'?'en-IN':'bn-BD');
 const bal=p=>p.t.reduce((s,t)=>s+t.a,0);
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -47,25 +51,26 @@ const num=id=>{const v=parseFloat($(id).value.replace(/[০-৯]/g,d=>'০১২
 const inp=(id,ph,ex='')=>`<input id="${id}" placeholder="${ph}" aria-label="${ph}" ${ex}>`;
 const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
 const go=t=>{tab=t;cur=null;q='';draw()};
-function list(type){return D.p.map((p,i)=>[p,i]).filter(([p])=>p.k==type&&(p.n+p.ph).toLowerCase().includes(q.toLowerCase())).map(([p,i])=>{const b=bal(p);return `<button class="row" onclick="cur=${i};draw()"><span>${esc(p.n)}<br><small>${esc(p.ph)}</small></span><b class="${b<0?'give':'get'}">${b<0?'দেবো':'পাবো'} ${tk(b)}</b></button>`}).join('')||'<p>কাউকে পাওয়া যায়নি। উপরে নাম লিখে নতুন খাতা খুলুন।</p>'}
+function list(type){return D.p.map((p,i)=>[p,i]).filter(([p])=>p.k==type&&(p.n+p.ph).toLowerCase().includes(q.toLowerCase())).map(([p,i])=>{const b=bal(p);return `<div class="row"><button class="row" onclick="cur=${i};draw()"><span>${esc(p.n)}<br><small>${esc(p.ph)}</small></span><b class="${b<0?'give':'get'}">${b<0?'দেবো':'পাবো'} ${tk(b)}</b></button><span>${btn('মুছুন',`delP(${i})`)}</span></div>`}).join('')||'<p>কাউকে পাওয়া যায়নি। উপরে নাম লিখে নতুন খাতা খুলুন।</p>'}
 const views={
 home(){let r=0,g=0;D.p.forEach(p=>{const b=bal(p);b>0?r+=b:g-=b});const c=D.cash.reduce((s,x)=>s+x,0);
 return `<div class="two"><div class="box get">মোট পাবো<div class="big">${tk(r)}</div></div><div class="box give">মোট দেবো<div class="big">${tk(g)}</div></div></div>
-<div class="box">ক্যাশবক্স (মোট জমা): <b>${c<0?'−':''}${tk(c)}</b>${inp('c','টাকার পরিমাণ','inputmode="decimal"')}<div class="two">${btn('ক্যাশ ইন','cash(1)','pg')}${btn('ক্যাশ আউট','cash(-1)','pr')}</div></div>
+<div class="box"><b>আজকের সারাংশ</b><div class="row"><span>আজ পাবো</span><b class="get">${tk(day(1))}</b></div><div class="row"><span>আজ দিলাম</span><b class="give">${tk(day(-1))}</b></div>${btn('বাকির তালিকা','dues()')}</div>
+<div class="box">ক্যাশবক্স (মোট জমা): <b>${c<0?'−':''}${tk(c)}</b>${inp('c','টাকার পরিমাণ','inputmode="decimal"')}<div class="two">${btn('ক্যাশ ইন','cash(1)','pg')}${btn('ক্যাশ আউট','cash(-1)','pr')}</div>${D.cash.length?btn('শেষ ক্যাশ এন্ট্রি মুছুন','delC()'):''}</div>
 <div class="two">${[['qr','🔳','QR কালেক্ট'],['rc','📱','রিচার্জ হিসাব'],['cal','📅','ক্যালেন্ডার'],['calc','🧮','ক্যালকুলেটর']].map(([k,i,t])=>btn(`<i>${i}</i><span>${t}</span>`,`go('${k}')`,'tile')).join('')}</div>`},
 cus(k='c'){return `<div class="box">${inp('nm',k=='c'?'কাস্টমারের নাম':'সাপ্লায়ারের নাম')}${inp('ph','মোবাইল নম্বর','type="tel"')}${btn('নতুন খাতা খুলুন',`add('${k}')`,'pg')}</div>${inp('s','নাম বা নম্বর দিয়ে খুঁজুন',`oninput="q=this.value;$('l').innerHTML=list('${k}')"`)}<div id="l">${list(k)}</div>`},
 sup(){return views.cus('s')},
-rep(){return `<div class="box"><b>ব্যাকআপ</b><textarea id="bk" rows="3" aria-label="ব্যাকআপ লেখা" placeholder="ফেরত আনতে ব্যাকআপ লেখাটি এখানে পেস্ট করুন" style="width:100%"></textarea>${btn('ব্যাকআপ কপি করুন','backup()','pg')}${btn('ব্যাকআপ থেকে ফেরত আনুন','restore(this)')}<small id="bm">কপি করা লেখাটি নিজের WhatsApp বা ইমেইলে পাঠিয়ে রাখুন।</small></div><div class="box"><b>সব খাতার রিপোর্ট</b></div>`+D.p.map(p=>`<div class="box row"><span>${esc(p.n)}</span><b class="${bal(p)<0?'give':'get'}">${bal(p)<0?'দেবো':'পাবো'} ${tk(bal(p))}</b></div>`).join('')},
+rep(){return `<div class="box"><b>ব্যাকআপ</b><textarea id="bk" rows="3" aria-label="ব্যাকআপ লেখা" placeholder="ফেরত আনতে ব্যাকআপ লেখাটি এখানে পেস্ট করুন" style="width:100%"></textarea>${btn('ব্যাকআপ কপি করুন','backup()','pg')}${btn('ব্যাকআপ ফাইল ডাউনলোড','dl()','pg')}<input type="file" aria-label="ব্যাকআপ ফাইল" accept=".json,application/json" onchange="this.files[0]&&this.files[0].text().then(t=>{$('bk').value=t;toast('ফাইল পড়া হয়েছে')})">${btn('ব্যাকআপ থেকে ফেরত আনুন','restore(this)')}<small id="bm">কপি করা লেখাটি নিজের WhatsApp বা ইমেইলে পাঠিয়ে রাখুন।</small></div><div class="box"><b>সব খাতার রিপোর্ট</b></div>`+D.p.map(p=>`<div class="box row"><span>${esc(p.n)}</span><b class="${bal(p)<0?'give':'get'}">${bal(p)<0?'দেবো':'পাবো'} ${tk(bal(p))}</b></div>`).join('')},
 qr(){const s=acc();return `<div class="box"><input type="hidden" id="w"><div class="w">${Object.entries(M).filter(([k])=>s[k]).map(([k,t])=>btn(`${ico(k)}<span>${t}</span>`,`pick('${k}',this)`)).join('')}</div>${inp('a','টাকার পরিমাণ','inputmode="decimal"')}${btn('QR তৈরি করুন','mkqr()','pg')}<div id="qr"></div><div id="qi" style="text-align:center"></div><small>এটি সাধারণ QR। স্ক্যান করলে নম্বর ও টাকার অঙ্ক দেখাবে, গ্রাহক নিজে টাকা পাঠাবেন।</small></div>
 <div class="box"><b>আমার নাম ও নম্বর</b>${inp('sn','অ্যাকাউন্টের নাম',`value="${esc(s.n||'')}"`)}${Object.entries(M).map(([k,t])=>inp('s_'+k,t+' নম্বর',`value="${esc(s[k]||'')}"`)).join('')}${btn('সেভ করুন','setAcc()')}</div>`},
 rc(){return `<div class="box">${inp('ph','মোবাইল নম্বর',`type="tel" oninput="op(this.value)"`)}<p id="op">অপারেটর: —</p>${inp('a','টাকার পরিমাণ','inputmode="decimal"')}<select id="who" aria-label="কাস্টমার">${D.p.map((p,i)=>p.k=='c'?`<option value="${i}">${esc(p.n)}</option>`:'').join('')}</select>${btn('খাতায় বাকি যোগ করুন','rc()','pg')}<small>এখান থেকে আসল রিচার্জ যায় না, শুধু হিসাব রাখা হয়।</small></div>`},
-cal(){return `<div class="box">${inp('d','তারিখ',`type="date" value="${today()}"`)}${inp('e','রিমাইন্ডার: বাকি আদায়, হাট, ছুটি')}${btn('রিমাইন্ডার রাখুন','ev()','pg')}</div>`+D.ev.map((e,i)=>`<div class="box row"><span><b>${esc(e.d)}</b><br>${esc(e.e)}</span><span>${btn('মুছুন',`D.ev.splice(${i},1);save();draw()`)}</span></div>`).join('')},
+cal(){return `<div class="box">${inp('d','তারিখ',`type="date" value="${today()}"`)}${inp('e','রিমাইন্ডার: বাকি আদায়, হাট, ছুটি')}${btn('রিমাইন্ডার রাখুন','ev()','pg')}</div>`+D.ev.map((e,i)=>`<div class="box row"><span><b>${esc(e.d)}</b><br>${esc(e.e)}</span><span>${btn('মুছুন',`delEv(${i})`)}</span></div>`).join('')},
 calc(){return `<div class="box"><div class="big" id="r" style="text-align:right">${calc||0}</div><div class="keys">${[...'789÷456×123−0.C+'].map(k=>btn(k,`key('${k}')`)).join('')}</div>${btn('=',"key('=')",'pg')}<select id="who" aria-label="খাতা">${D.p.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('')}</select>${btn('খাতায় পাবো হিসেবে বসান','put()')}</div>`}
 };
 function ledger(){const p=D.p[cur],b=bal(p),msg=encodeURIComponent(`${p.n}, আপনার বাকি ${tk(b)}। অনুগ্রহ করে পরিশোধ করুন।`);
 return `${btn('ফিরে যান','cur=null;draw()')}<div class="box"><b>${esc(p.n)}</b><div class="big ${b<0?'give':'get'}">${b<0?'দেবো':'পাবো'} ${tk(b)}</div>${p.ph?`<a class="get" href="tel:${esc(p.ph)}">কল করুন</a> ${b>0?`&nbsp; <a class="get" href="sms:${esc(p.ph)}?body=${msg}">SMS তাগাদা</a> &nbsp; <a class="get" target="_blank" rel="noopener" href="https://wa.me/${wa(p.ph)}?text=${msg}">WhatsApp তাগাদা</a>`:''}`:''}</div>
 <div class="box">${inp('a','টাকার পরিমাণ','inputmode="decimal"')}${inp('no','নোট (যেমন: চাল ৫ কেজি)')}<div class="two">${btn('পাবো (+)','tx(1)','pg')}${btn('দিলাম (−)','tx(-1)','pr')}</div><small>পাবো: বাকি বাড়ে। দিলাম: বাকি থেকে কমে।</small></div>
-${p.t.length?btn('শেষ এন্ট্রি বাতিল করুন','D.p[cur].t.pop();save();draw()'):''}${p.t.slice().reverse().map(t=>`<div class="box row"><span>${esc(t.no||'লেনদেন')}<br><small>${esc(t.d)}</small></span><b class="${t.a<0?'give':'get'}">${t.a<0?'−':'+'}${tk(t.a)}</b></div>`).join('')}`}
+${btn('এই খাতা মুছুন','delP(cur)','pr')}${p.t.length?btn('শেষ এন্ট্রি বাতিল করুন','undo()'):''}${p.t.slice().reverse().map(t=>`<div class="box row"><span>${esc(t.no||'লেনদেন')}<br><small>${esc(t.d)}</small></span><b class="${t.a<0?'give':'get'}">${t.a<0?'−':'+'}${tk(t.a)}</b><span>${btn('মুছুন',`delT(${p.t.indexOf(t)})`)}</span></div>`).join('')}`}
 const wa=s=>{const d=s.replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g,'');return d[0]=='0'?'88'+d:d};
 function backup(){const b=$('bk');b.value=JSON.stringify(D);b.select();const no=()=>$('bm').textContent='লেখাটি চেপে ধরে নিজে কপি করুন।';try{navigator.clipboard.writeText(b.value).then(()=>$('bm').textContent='কপি হয়েছে।',no)}catch(e){no()}}
 function restore(el){let x;try{x=JSON.parse($('bk').value);if(!x.p.every(p=>typeof p.n=='string'&&typeof p.ph=='string'&&p.t.every(t=>Number.isFinite(t.a)))||!x.cash.every(Number.isFinite)||!Array.isArray(x.ev))throw 0}catch(e){$('bm').textContent='ব্যাকআপ লেখাটি ঠিক নেই। পুরো লেখা পেস্ট করুন।';return}if(!el.dataset.ok){el.dataset.ok=1;el.textContent='এখনকার হিসাব মুছে যাবে। নিশ্চিত হলে আবার চাপুন';return}D=x;save();draw()}
@@ -73,28 +78,41 @@ const ico=k=>`<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"
 function pick(k,el){$('w').value=k;document.querySelectorAll('.w button').forEach(b=>b.classList.toggle('on',b==el));$('qr').innerHTML='';$('qi').innerHTML=''}
 const E={'মোট পাবো':'To receive','মোট দেবো':'To pay','পাবো':'Receive','দেবো':'Pay','ক্যাশবক্স (মোট জমা):':'Cashbox (total):','টাকার পরিমাণ':'Amount','ক্যাশ ইন':'Cash in','ক্যাশ আউট':'Cash out','QR কালেক্ট':'QR collect','রিচার্জ হিসাব':'Recharge record','ক্যালেন্ডার':'Calendar','ক্যালকুলেটর':'Calculator','হোম':'Home','কাস্টমার':'Customer','সাপ্লায়ার':'Supplier','রিপোর্ট':'Report','হিসাব':'Calc','কাস্টমারের নাম':'Customer name','সাপ্লায়ারের নাম':'Supplier name','মোবাইল নম্বর':'Mobile number','নতুন খাতা খুলুন':'Open new ledger','নাম বা নম্বর দিয়ে খুঁজুন':'Search name or number','কাউকে পাওয়া যায়নি। উপরে নাম লিখে নতুন খাতা খুলুন।':'Nobody found. Type a name above to open a ledger.','ফিরে যান':'Back','কল করুন':'Call','SMS তাগাদা':'SMS reminder','WhatsApp তাগাদা':'WhatsApp reminder','নোট (যেমন: চাল ৫ কেজি)':'Note (e.g. rice 5 kg)','পাবো (+)':'Receive (+)','দিলাম (−)':'Got back (−)','পাবো: বাকি বাড়ে। দিলাম: বাকি থেকে কমে।':'Receive adds to the due. Got back reduces it.','শেষ এন্ট্রি বাতিল করুন':'Undo last entry','লেনদেন':'Entry','ব্যাকআপ':'Backup','ব্যাকআপ কপি করুন':'Copy backup','ব্যাকআপ থেকে ফেরত আনুন':'Restore backup','সব খাতার রিপোর্ট':'All ledgers','QR তৈরি করুন':'Make QR','আমার নাম ও নম্বর':'My name and numbers','অ্যাকাউন্টের নাম':'Account name','সেভ করুন':'Save','এটি সাধারণ QR। স্ক্যান করলে নম্বর ও টাকার অঙ্ক দেখাবে, গ্রাহক নিজে টাকা পাঠাবেন।':'Plain QR: it shows the number and amount; the customer sends the money.','খাতায় বাকি যোগ করুন':'Add to due','এখান থেকে আসল রিচার্জ যায় না, শুধু হিসাব রাখা হয়।':'No real recharge is sent; this only records it.','রিমাইন্ডার রাখুন':'Add reminder','মুছুন':'Delete','খাতায় পাবো হিসেবে বসান':'Add result to ledger'};
 let L='bn',T=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';try{L=localStorage.a2zL||L;T=localStorage.a2zT||T}catch(e){}
-const tr=t=>{if(L!='en')return t;const s=t.trim(),i=s.indexOf(' ৳');return E[s]||(i>0&&E[s.slice(0,i)]?E[s.slice(0,i)]+s.slice(i):t)};
+const tr=t=>{if(L!='en')return t;const s=t.trim(),i=s.indexOf(' ৳');return E[s]?t.replace(s,E[s]):i>0&&E[s.slice(0,i)]?E[s.slice(0,i)]+s.slice(i):t};
 function walk(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=tr(n.data);if(v!=n.data)n.data=v}document.querySelectorAll('[placeholder]').forEach(e=>{const v=tr(e.placeholder);if(v!=e.placeholder)e.placeholder=v})}
 function prefs(){document.documentElement.dataset.t=T;document.documentElement.lang=L;$('lg').textContent=L=='bn'?'EN':'বাং';try{localStorage.a2zL=L;localStorage.a2zT=T}catch(e){}}
 function setL(){L=L=='bn'?'en':'bn';prefs();draw()}
 function setT(){T={light:'dark',dark:'hc',hc:'light'}[T];prefs()}
 new MutationObserver(walk).observe($('m'),{childList:true,subtree:true,characterData:true});
 new MutationObserver(walk).observe($('n'),{childList:true,subtree:true});
+Object.assign(E,{'ঠিক আছে':'OK','বাতিল':'Cancel','সেভ হয়েছে':'Saved','আজকের সারাংশ':'Today','আজ পাবো':'Due added','আজ দিলাম':'Got back','বাকির তালিকা':'Due list','এই খাতা মুছুন':'Delete this ledger','ব্যাকআপ ফাইল ডাউনলোড':'Download backup file','ফাইল পড়া হয়েছে':'File loaded','টাকার পরিমাণ লিখুন':'Enter an amount','নাম লিখুন':'Enter a name'});
+const day=s=>D.p.reduce((x,p)=>x+p.t.reduce((y,t)=>y+(t.d==today()&&t.a*s>0?t.a*s:0),0),0);
+function dues(){const l=D.p.filter(p=>bal(p)>0).sort((a,b)=>bal(b)-bal(a)).slice(0,15);pop(l.length?l.map(p=>`${p.n}: ${tk(bal(p))}`).join('\n'):(L=='en'?'No dues':'কোনো বাকি নেই'))}
+const ask=(bn,en,f)=>pop(L=='en'?en:bn,f);
+Object.assign(E,{'শেষ ক্যাশ এন্ট্রি মুছুন':'Delete last cash entry'});
+function delT(i){ask('এই লেনদেন মুছবেন?','Delete this entry?',()=>{D.p[cur].t.splice(i,1);save();draw()})}
+function delC(){ask('শেষ ক্যাশ এন্ট্রি মুছবেন?','Delete the last cash entry?',()=>{D.cash.pop();save();draw()})}
+function undo(){ask('শেষ এন্ট্রি বাতিল করবেন?','Undo the last entry?',()=>{D.p[cur].t.pop();save();draw()})}
+function delEv(i){ask('রিমাইন্ডার মুছবেন?','Delete this reminder?',()=>{D.ev.splice(i,1);save();draw()})}
+function delP(i=cur){ask('পুরো খাতা ও সব লেনদেন মুছে যাবে। নিশ্চিত?','Delete this ledger and all its entries?',()=>{D.p.splice(i,1);cur=null;save();draw()})}
+function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download=`a2z-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+['tt','dg'].forEach(i=>new MutationObserver(walk).observe($(i),{childList:true,subtree:true}));
 prefs();
 function draw(){$('m').innerHTML=cur!==null?ledger():views[tab]();$('n').innerHTML=[['home','হোম'],['cus','কাস্টমার'],['sup','সাপ্লায়ার'],['rep','রিপোর্ট'],['calc','হিসাব']].map(([k,t])=>btn(t,`go('${k}')`,tab==k?'on':'')).join('')}
-function cash(s){const v=num('c');if(v){D.cash.push(s*v);save();draw()}}
+function cash(s){const v=num('c');if(v){D.cash.push(s*v);save();draw();toast('সেভ হয়েছে')}}
 function add(k){const n=$('nm').value.trim();if(!n)return alertBox('নাম লিখুন');D.p.push({k,n,ph:$('ph').value.trim(),t:[]});save();cur=D.p.length-1;draw()}
-function rec(i,a,no){D.p[i].t.push({a,no,d:today()});save()}
+function rec(i,a,no){D.p[i].t.push({a,no,d:today()});save();toast('সেভ হয়েছে')}
 function tx(s){const v=num('a');if(!v)return alertBox('টাকার পরিমাণ লিখুন');rec(cur,s*v,$('no').value);draw()}
 const M={bkash:'bKash',nagad:'Nagad',rocket:'Rocket',bank:'Bank'};
 const acc=()=>D.set||{bkash:'01786973619',nagad:'01786973619',rocket:'017869736195'};
-function setAcc(){const s={n:$('sn').value.trim()};for(const k in M)s[k]=$('s_'+k).value.trim();D.set=s;save();draw()}
+function setAcc(){const s={n:$('sn').value.trim()};for(const k in M)s[k]=$('s_'+k).value.trim();D.set=s;save();draw();toast('সেভ হয়েছে')}
 function mkqr(){const a=num('a'),k=$('w').value,s=acc();if(!k||!a)return alertBox('মাধ্যম বাছুন ও টাকা লিখুন');$('qr').innerHTML='';try{new QRCode($('qr'),{text:`${M[k]} ${s[k]} Amount ${a} BDT`,width:200,height:200});$('qi').innerHTML=`<b>${esc(s.n||'')}</b><br>${M[k]}: ${esc(s[k])}<br>${tk(a)}`}catch(e){alertBox('QR লোড হয়নি, ইন্টারনেট দেখুন')}}
 function op(v){const o={'017':'গ্রামীণফোন','013':'গ্রামীণফোন','019':'বাংলালিংক','014':'বাংলালিংক','018':'রবি','016':'এয়ারটেল','015':'টেলিটক'}[v.slice(0,3)];$('op').textContent='অপারেটর (প্রিফিক্স অনুযায়ী): '+(o||'—')}
 function rc(){const a=num('a'),i=$('who').value;if(!a||i==='')return alertBox('টাকা লিখুন ও কাস্টমার বাছুন (আগে খাতা খুলুন)');rec(+i,a,'রিচার্জ '+$('ph').value);tab='cus';cur=+i;draw()}
-function ev(){const e=$('e').value.trim(),d=$('d').value;if(e&&d){D.ev.push({d,e});D.ev.sort((a,b)=>a.d.localeCompare(b.d));save();draw()}}
+function ev(){const e=$('e').value.trim(),d=$('d').value;if(e&&d){D.ev.push({d,e});D.ev.sort((a,b)=>a.d.localeCompare(b.d));save();draw();toast('সেভ হয়েছে')}}
 function key(k){if(calc=='ভুল হিসাব')calc='';if(k=='C')calc='';else if(k=='='){try{const r=Function('return '+calc.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'- '))();calc=isFinite(r)?String(Math.round(r*100)/100):'ভুল হিসাব'}catch(e){calc='ভুল হিসাব'}}else calc+=k;$('r').textContent=calc||0}
 function put(){key('=');const v=+calc,i=$('who').value;if(!(v>0)||i==='')return alertBox('ফলাফল ও খাতা লাগবে');rec(+i,v,'ক্যালকুলেটর');tab='cus';cur=+i;draw()}
 draw();
+const due=D.ev.filter(e=>e.d==today());if(due.length)pop((L=='en'?'Today:':'আজকের রিমাইন্ডার:')+'\n'+due.map(e=>e.e).join('\n'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
