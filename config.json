@@ -1,4 +1,7 @@
 {
-  "version": 1.4,
-  "notice": ""
+  "version": 1.5,
+  "notice": "",
+  "supabaseUrl": "",
+  "supabaseKey": "",
+  "authDomain": "a2z-khata.app"
 }
