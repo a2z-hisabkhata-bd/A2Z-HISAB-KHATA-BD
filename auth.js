@@ -1,6 +1,6 @@
 // A2Z v1.5 : অ্যাকাউন্ট, সিঙ্ক ও অ্যাডমিন প্যানেল
 'use strict';
-const VER=2.0;
+const VER=2.1;
 const LS={get(k,d=null){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
   del(k){try{localStorage.removeItem(k)}catch(e){}}};
