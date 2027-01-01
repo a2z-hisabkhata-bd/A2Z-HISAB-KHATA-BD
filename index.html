@@ -32,10 +32,12 @@ header button{width:auto;margin:0;padding:6px 9px;background:transparent;color:#
 .w{display:flex;gap:8px}.w button{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:8px 2px}.w .on{border:2px solid var(--get)}
 dialog{background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:20px;width:min(90vw,360px);white-space:pre-line}dialog::backdrop{background:#0009}
 #tt{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--head);color:#fff;border:1px solid var(--gold);border-radius:14px;padding:12px;text-align:center}#tt:empty{display:none}
+#lk{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:12vh 20px}#lk[hidden]{display:none}#lk div{max-width:360px;margin:auto}
+@media print{header,nav,#tt,#lk,button,textarea,input,small,.np{display:none!important}:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#999;--get:#000;--give:#000}.box{box-shadow:none;break-inside:avoid}}
 </style><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b4a3a"></head><body>
 <header><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="A2Z লোগো"><rect width="48" height="48" rx="14" fill="#f2b84b"/><path d="M24 12C19 8 12 8 7 10v28c5-2 12-2 17 2 5-4 12-4 17-2V10c-5-2-12-2-17 2z" fill="#fff"/><path d="M24 12v28" stroke="#f2b84b" stroke-width="2"/><text x="24" y="29" font-size="14" font-weight="800" text-anchor="middle" fill="#0b4a3a">A2Z</text></svg>
-<div><b>A2Z হিসাব খাতা</b><small>v1.3</small></div><button id="lg" onclick="setL()"></button><button onclick="setT()" aria-label="থিম বদলান">◐</button></header>
-<main id="m"></main><nav id="n"></nav><div id="tt" role="status"></div><dialog id="dg"><p id="dm"></p><button class="pg" id="dy">ঠিক আছে</button><button id="dx" onclick="$('dg').close()">বাতিল</button></dialog>
+<div><b>A2Z হিসাব খাতা</b><small>v1.4</small></div><button id="lg" onclick="setL()"></button><button onclick="setT()" aria-label="থিম বদলান">◐</button></header>
+<main id="m"></main><nav id="n"></nav><div id="tt" role="status"></div><div id="lk"><div class="box"><b id="lt"></b><input id="lm" type="tel" placeholder="মোবাইল নম্বর" aria-label="মোবাইল নম্বর"><input id="lp" type="password" inputmode="numeric" maxlength="6" placeholder="পিন (৪-৬ সংখ্যা)" aria-label="পিন"><button class="pg" onclick="login()">প্রবেশ করুন</button><button id="lf" onclick="forgot()">পিন ভুলে গেছি</button><p id="le" class="give" role="alert"></p></div></div><dialog id="dg"><p id="dm"></p><button class="pg" id="dy">ঠিক আছে</button><button id="dx" onclick="$('dg').close()">বাতিল</button></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let D={p:[],cash:[],ev:[]};try{D=JSON.parse(localStorage.a2z)||D}catch(e){}
@@ -60,7 +62,7 @@ return `<div class="two"><div class="box get">মোট পাবো<div class="
 <div class="two">${[['qr','🔳','QR কালেক্ট'],['rc','📱','রিচার্জ হিসাব'],['cal','📅','ক্যালেন্ডার'],['calc','🧮','ক্যালকুলেটর']].map(([k,i,t])=>btn(`<i>${i}</i><span>${t}</span>`,`go('${k}')`,'tile')).join('')}</div>`},
 cus(k='c'){return `<div class="box">${inp('nm',k=='c'?'কাস্টমারের নাম':'সাপ্লায়ারের নাম')}${inp('ph','মোবাইল নম্বর','type="tel"')}${btn('নতুন খাতা খুলুন',`add('${k}')`,'pg')}</div>${inp('s','নাম বা নম্বর দিয়ে খুঁজুন',`oninput="q=this.value;$('l').innerHTML=list('${k}')"`)}<div id="l">${list(k)}</div>`},
 sup(){return views.cus('s')},
-rep(){return `<div class="box"><b>ব্যাকআপ</b><textarea id="bk" rows="3" aria-label="ব্যাকআপ লেখা" placeholder="ফেরত আনতে ব্যাকআপ লেখাটি এখানে পেস্ট করুন" style="width:100%"></textarea>${btn('ব্যাকআপ কপি করুন','backup()','pg')}${btn('ব্যাকআপ ফাইল ডাউনলোড','dl()','pg')}<input type="file" aria-label="ব্যাকআপ ফাইল" accept=".json,application/json" onchange="this.files[0]&&this.files[0].text().then(t=>{$('bk').value=t;toast('ফাইল পড়া হয়েছে')})">${btn('ব্যাকআপ থেকে ফেরত আনুন','restore(this)')}<small id="bm">কপি করা লেখাটি নিজের WhatsApp বা ইমেইলে পাঠিয়ে রাখুন।</small></div><div class="box"><b>সব খাতার রিপোর্ট</b></div>`+D.p.map(p=>`<div class="box row"><span>${esc(p.n)}</span><b class="${bal(p)<0?'give':'get'}">${bal(p)<0?'দেবো':'পাবো'} ${tk(bal(p))}</b></div>`).join('')},
+rep(){return `<div class="box np">${btn('প্রিন্ট / PDF সেভ','window.print()','pg')}${btn('WhatsApp-এ রিপোর্ট পাঠান','share()')}</div><div class="box np"><b>ব্যাকআপ</b><textarea id="bk" rows="3" aria-label="ব্যাকআপ লেখা" placeholder="ফেরত আনতে ব্যাকআপ লেখাটি এখানে পেস্ট করুন" style="width:100%"></textarea>${btn('ব্যাকআপ কপি করুন','backup()','pg')}${btn('ব্যাকআপ ফাইল ডাউনলোড','dl()','pg')}<input type="file" aria-label="ব্যাকআপ ফাইল" accept=".json,application/json" onchange="this.files[0]&&this.files[0].text().then(t=>{$('bk').value=t;toast('ফাইল পড়া হয়েছে')})">${btn('ব্যাকআপ থেকে ফেরত আনুন','restore(this)')}<small id="bm">কপি করা লেখাটি নিজের WhatsApp বা ইমেইলে পাঠিয়ে রাখুন।</small></div><div class="box"><b>সব খাতার রিপোর্ট</b></div>`+D.p.map(p=>`<div class="box row"><span>${esc(p.n)}</span><b class="${bal(p)<0?'give':'get'}">${bal(p)<0?'দেবো':'পাবো'} ${tk(bal(p))}</b></div>`).join('')},
 qr(){const s=acc();return `<div class="box"><input type="hidden" id="w"><div class="w">${Object.entries(M).filter(([k])=>s[k]).map(([k,t])=>btn(`${ico(k)}<span>${t}</span>`,`pick('${k}',this)`)).join('')}</div>${inp('a','টাকার পরিমাণ','inputmode="decimal"')}${btn('QR তৈরি করুন','mkqr()','pg')}<div id="qr"></div><div id="qi" style="text-align:center"></div><small>এটি সাধারণ QR। স্ক্যান করলে নম্বর ও টাকার অঙ্ক দেখাবে, গ্রাহক নিজে টাকা পাঠাবেন।</small></div>
 <div class="box"><b>আমার নাম ও নম্বর</b>${inp('sn','অ্যাকাউন্টের নাম',`value="${esc(s.n||'')}"`)}${Object.entries(M).map(([k,t])=>inp('s_'+k,t+' নম্বর',`value="${esc(s[k]||'')}"`)).join('')}${btn('সেভ করুন','setAcc()')}</div>`},
 rc(){return `<div class="box">${inp('ph','মোবাইল নম্বর',`type="tel" oninput="op(this.value)"`)}<p id="op">অপারেটর: —</p>${inp('a','টাকার পরিমাণ','inputmode="decimal"')}<select id="who" aria-label="কাস্টমার">${D.p.map((p,i)=>p.k=='c'?`<option value="${i}">${esc(p.n)}</option>`:'').join('')}</select>${btn('খাতায় বাকি যোগ করুন','rc()','pg')}<small>এখান থেকে আসল রিচার্জ যায় না, শুধু হিসাব রাখা হয়।</small></div>`},
@@ -113,6 +115,19 @@ function ev(){const e=$('e').value.trim(),d=$('d').value;if(e&&d){D.ev.push({d,e
 function key(k){if(calc=='ভুল হিসাব')calc='';if(k=='C')calc='';else if(k=='='){try{const r=Function('return '+calc.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'- '))();calc=isFinite(r)?String(Math.round(r*100)/100):'ভুল হিসাব'}catch(e){calc='ভুল হিসাব'}}else calc+=k;$('r').textContent=calc||0}
 function put(){key('=');const v=+calc,i=$('who').value;if(!(v>0)||i==='')return alertBox('ফলাফল ও খাতা লাগবে');rec(+i,v,'ক্যালকুলেটর');tab='cus';cur=+i;draw()}
 draw();
-const due=D.ev.filter(e=>e.d==today());if(due.length)pop((L=='en'?'Today:':'আজকের রিমাইন্ডার:')+'\n'+due.map(e=>e.e).join('\n'));
+const VER=1.4;
+const en=s=>s.trim().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+let U=null;try{U=JSON.parse(localStorage.a2zU)}catch(e){}
+const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+$('lt').textContent=U?'লগইন করুন':'অ্যাকাউন্ট খুলুন';$('lf').hidden=!U;if(U)$('lm').value=U.m;
+async function login(){const m=en($('lm').value),pin=en($('lp').value),no=t=>$('le').textContent=t;
+if(!/^01[3-9]\d{8}$/.test(m))return no('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন');if(!/^\d{4,6}$/.test(pin))return no('৪ থেকে ৬ সংখ্যার পিন দিন');
+const x=await hash(m+':'+pin);if(U){if(x!=U.h)return no('নম্বর বা পিন মেলেনি')}else{U={m,h:x};try{localStorage.a2zU=JSON.stringify(U)}catch(e){}}
+$('lk').hidden=true;start()}
+function forgot(){if(en($('lm').value)!=U.m)return $('le').textContent='নিবন্ধিত মোবাইল নম্বরটি লিখে আবার চাপুন';U=null;delete localStorage.a2zU;$('lp').value='';$('lt').textContent='নতুন পিন দিন';$('lf').hidden=true}
+async function start(){let c={};try{c=await(await fetch('config.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
+const m=[];if(c.notice)m.push(String(c.notice));if(+c.version>VER)m.push('নতুন সংস্করণ এসেছে। অ্যাপ বন্ধ করে আবার খুলুন।');
+D.ev.filter(e=>e.d==today()).forEach(e=>m.push('আজ: '+e.e));if(m.length)pop(m.join('\n'))}
+function share(){const l=D.p.map(p=>`${p.n}: ${bal(p)<0?'দেবো':'পাবো'} ${tk(bal(p))}`).join('\n');open('https://wa.me/?text='+encodeURIComponent(`A2Z হিসাব খাতা রিপোর্ট (${today()})\n${l||'কোনো খাতা নেই'}`),'_blank','noopener')}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
