@@ -49,7 +49,7 @@ css.textContent=Object.entries(SYS).map(([k,[,,,a,b,d]])=>
 document.head.appendChild(css);
 
 /* ---------- ইন্টারফেস পছন্দ (থিম থেকে আলাদা) ---------- */
-const UI=()=>({home:'grid',color:'many',...LS.get('a2zUI',{})});
+const UI=()=>({home:'new',color:'many',...LS.get('a2zUI',{})});
 function setUI(k,v){LS.set('a2zUI',{...UI(),[k]:v});draw()}
 
 const sysKey=()=>cur!==null?(D.p[cur].k=='s'?'sup':'cus'):tab=='acct'?(sec.startsWith('pay')?'pay':sec=='menu'?'':sec):tab=='home'?'':tab;
@@ -117,7 +117,7 @@ function payHistory(){
 const noBack=f=>()=>f().replace(/^<div class="box row">[\s\S]*?<\/div>/,'');
 const profilePage=noBack(profileSec),setPage=noBack(setSec),payPage=()=>paySec();
 const uiBox=()=>{const u=UI(),o=(k,v,t)=>btn(t,`setUI('${k}','${v}')`,u[k]==v?'pg':'');
-  return `<div class="box"><b>ইন্টারফেস: হোম পেজের সাজ</b><div class="w">${o('home','grid','▦ গ্রিড')}${o('home','list','☰ তালিকা')}${o('home','big2','◫ বড় কার্ড')}</div></div>
+  return `<div class="box"><b>ইন্টারফেস: হোম পেজের সাজ</b><div class="w">${o('home','new','✦ নতুন')}${o('home','grid','▦ গ্রিড')}${o('home','list','☰ তালিকা')}${o('home','big2','◫ বড় কার্ড')}</div></div>
   <div class="box"><b>সিস্টেমের রং</b><div class="two">${o('color','many','প্রতিটির আলাদা')}${o('color','one','থিমের এক রং')}</div></div>`};
 views.acct=()=>{setTimeout(status);
   if(sec=='pay:bank')return bankSec();
