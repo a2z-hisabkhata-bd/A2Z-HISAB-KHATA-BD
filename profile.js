@@ -24,7 +24,7 @@ const banks=()=>{if(Array.isArray(D.banks))return D.banks;const s=D.set||{};retu
 const badge=(img,text,col)=>okImg(img)?`<img class="lg" src="${okImg(img)}" alt="">`:`<span class="lg" style="background:${col}">${esc(text)}</span>`;
 const LOGO={bkash:'logos/bkash.png',nagad:'logos/nagad.png',rocket:'logos/rocket.png',upay:'logos/upay.png'};
 ico=k=>{const own=okImg((D.set||{})['logo_'+k]);return own||LOGO[k]?`<img class="lg wl" src="${own||LOGO[k]}" alt="${M[k]}">`:badge('',M[k][0],COL[k])};
-const bankLogo=x=>!okImg(x.logo)&&x.bank=='City Bank'?'<img class="lg wl" src="logos/city.png" alt="City Bank">':badge(x.logo,String(x.bank||'B')[0],COL.bank);
+let bankLogo=x=>!okImg(x.logo)&&x.bank=='City Bank'?'<img class="lg wl" src="logos/city.png" alt="City Bank">':badge(x.logo,String(x.bank||'B')[0],COL.bank);
 // ছবি ছোট করে (৯৬px) রাখা হয়
 function readImg(file,done){if(!file)return;const u=URL.createObjectURL(file),i=new Image();
   i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,96,96);URL.revokeObjectURL(u);done(c.toDataURL('image/png'))};

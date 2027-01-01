@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 2px;border-bottom:1px s
 @media print{.ph{display:block;margin-bottom:8px;font-weight:700}a,select,header,nav,#tt,#lk,button,textarea,input,.np{display:none!important}:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#999;--get:#000;--give:#000}.box{box-shadow:none;break-inside:avoid}}
 </style><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b4a3a"></head><body>
 <header><svg id="logo" width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="A2Z লোগো"><rect width="48" height="48" rx="13" style="fill:var(--gold,#f2b84b)"/><rect x="10" y="6" width="30" height="36" rx="6" fill="#fff"/><path d="M16 6v36" stroke="#0b2f27" stroke-opacity=".18" stroke-width="2"/><path d="M7 14h6M7 24h6M7 34h6" stroke="#0b2f27" stroke-width="3" stroke-linecap="round"/><text x="28" y="27" font-size="20" font-weight="700" text-anchor="middle" fill="#0b2f27">৳</text><text x="28" y="38" font-size="9" font-weight="800" text-anchor="middle" fill="#0b2f27">A2Z</text></svg>
-<div><b>A2Z হিসাব খাতা</b><small>v1.7 · <span id="who_am"></span></small></div><button id="ab" onclick="sec='menu';go('acct')" aria-label="অ্যাকাউন্ট" hidden>👤</button><button id="lg" onclick="setL()"></button><button onclick="setT()" aria-label="থিম বদলান">◐</button></header>
+<div><b>A2Z হিসাব খাতা</b><small>v1.8 · <span id="who_am"></span></small></div><button id="ab" onclick="sec='menu';go('acct')" aria-label="অ্যাকাউন্ট" hidden>👤</button><button id="lg" onclick="setL()"></button><button onclick="setT()" aria-label="থিম বদলান">◐</button></header>
 <main id="m"></main><nav id="n"></nav><div id="tt" role="status"></div><div id="lk"><div class="box"><b id="lt"></b><input id="ln" placeholder="আপনার নাম" aria-label="আপনার নাম" maxlength="60" hidden><input id="lm" type="tel" placeholder="মোবাইল নম্বর" aria-label="মোবাইল নম্বর"><input id="lp" type="password" maxlength="64" placeholder="পিন / পাসওয়ার্ড" aria-label="পিন বা পাসওয়ার্ড" onkeydown="if(event.key=='Enter'&&!$('lg2').disabled)login()"><button class="pg" id="lg2" onclick="login()" disabled>প্রবেশ করুন</button><button id="lsw" onclick="swap()"></button><p id="le" class="give" role="alert"></p><small id="lw"></small></div></div><dialog id="dg"><p id="dm"></p><button class="pg" id="dy">ঠিক আছে</button><button id="dx" onclick="$('dg').close()">বাতিল</button></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -139,4 +139,5 @@ function put(){key('=');const v=+calc,i=$('who').value;if(!(v>0)||i==='')return 
 function share(){const l=D.p.map(p=>`${p.n}: ${bal(p)<0?'দেবো':'পাবো'} ${tk(bal(p))}`).join('\n');open('https://wa.me/?text='+encodeURIComponent(`A2Z হিসাব খাতা রিপোর্ট (${today()})\n${l||'কোনো খাতা নেই'}`),'_blank','noopener')}
 </script>
 <script src="auth.js"></script>
-<script src="profile.js"></script></body></html>
+<script src="profile.js"></script>
+<script src="systems.js"></script></body></html>
