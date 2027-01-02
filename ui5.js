@@ -28,5 +28,5 @@ bankSec=function(){
  // আগের পাতার ফর্মটি রাখা হয়, অ্যাকাউন্টগুলো নতুন কার্ডে
  const t=document.createElement('div');t.innerHTML=bank27();
  const form=t.querySelector('#bf').outerHTML,b=banks();
- return back('pay','ব্যাংক')+b.map((x,i)=>`<div class="box bc"><div class="row" style="justify-content:flex-start">${bankLogo(x)}<span><b>${esc(x.bank)}</b><br><small>${esc(x.holder||'')}</small></span></div><div class="no">${esc(x.acc)}</div><small>${esc([x.branch,x.routing&&'রাউটিং: '+x.routing,x.swift&&'SWIFT: '+x.swift].filter(Boolean).join(' · '))}</small><div class="two">${btn('কপি করুন',`copyBank(${i})`,'pg')}${btn('WhatsApp',`sendBank(${i})`)}</div><div class="two">${btn('বদলান',`editBank(${i})`)}${btn('মুছুন',`delBank(${i})`)}</div></div>`).join('')+form};
+ return b.map((x,i)=>`<div class="box bc"><div class="row" style="justify-content:flex-start">${bankLogo(x)}<span><b>${esc(x.bank)}</b><br><small>${esc(x.holder||'')}</small></span></div><div class="no">${esc(x.acc)}</div><small>${esc([x.branch,x.routing&&'রাউটিং: '+x.routing,x.swift&&'SWIFT: '+x.swift].filter(Boolean).join(' · '))}</small><div class="two">${btn('কপি করুন',`copyBank(${i})`,'pg')}${btn('WhatsApp',`sendBank(${i})`)}</div><div class="two">${btn('বদলান',`editBank(${i})`)}${btn('মুছুন',`delBank(${i})`)}</div></div>`).join('')+form};
 if(me)draw();

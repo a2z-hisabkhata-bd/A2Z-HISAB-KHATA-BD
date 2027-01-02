@@ -46,5 +46,5 @@ views.menu=()=>{const R=(k,t,f)=>row(k,t,'','',f);
 const draw6=draw;
 draw=function(){draw6();if(tab!='cash')ck='';
  const pay=tab=='acct'&&sec.startsWith('pay'),on=cur!==null?'home':pay?'pay':['home','cash','qr'].includes(tab)?tab:['cus','sup','stock','note','tag','rc','calc'].includes(tab)?'home':'menu';
- $('n').innerHTML=[['home','টালি',"go('home')"],['cash','ক্যাশবক্স',"go('cash')"],['qr','QR কোড',"go('qr')"],['pay','পেমেন্ট',"goSys('pay')"],['menu','মেনু',"go('menu')"]].map(([k,t,f])=>`<button class="nav5${on==k?' on':''}" onclick="${f}"><span class="pi">${ic2(k=='menu'?'set':k)}</span><span>${t}</span></button>`).join('')};
+ $('n').innerHTML=[['home','টালি',"go('home')"],['cash','ক্যাশবক্স',"go('cash')"],['qr','QR কোড',"go('qr')"],['pay','পেমেন্ট',"goSys('pay')"],['menu','মেনু',"go('menu')"]].map(([k,t,f])=>`<button class="nav5${on==k?' on':''}" onclick="${f}"><span class="pi">${ic2(k=='menu'?'set':k)}</span><span>${L=='en'?({home:'Ledger',cash:'Cashbox',qr:'QR code',pay:'Payment',menu:'Menu'})[k]:t}</span></button>`).join('')};
 if(me)draw();
